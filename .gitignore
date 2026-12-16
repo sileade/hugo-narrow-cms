@@ -34,3 +34,4 @@ hugo_extended_*.deb
 __pycache__/
 *.pyc
 .env
+test-results/
