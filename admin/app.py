@@ -18,10 +18,16 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import requests
 import json
+import secrets
 
 # Create Flask app with /admin prefix
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'hugo-admin-secret-key-2025')
+_secret_key = os.environ.get('SECRET_KEY')
+if not _secret_key:
+    # No hardcoded fallback: a random key per process (sessions reset on restart).
+    _secret_key = secrets.token_hex(32)
+    print("[WARN] SECRET_KEY is not set - using a random key; set SECRET_KEY in .env to keep sessions across restarts")
+app.secret_key = _secret_key
 
 # IMPORTANT: Set APPLICATION_ROOT for proper URL generation behind reverse proxy
 app.config['APPLICATION_ROOT'] = '/admin'
@@ -37,7 +43,7 @@ PUBLIC_DIR = HUGO_ROOT / 'public'
 CUSTOM_PARTIAL_DIR = HUGO_ROOT / 'layouts' / '_partials' / 'content'
 
 # Telegram Bot Configuration
-TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '8350357441:AAHvxCDGGW1BTuUTyQX5d3-oMY5xC1nmluo')
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
 TELEGRAM_CHANNEL_ID = os.environ.get('TELEGRAM_CHANNEL_ID', '@nodkeys_i')
 SITE_URL = os.environ.get('SITE_URL', 'https://nodkeys.com')
 
@@ -61,7 +67,11 @@ class User(UserMixin):
 
 # Users from environment
 ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
-ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'admin123')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
+if not ADMIN_PASSWORD:
+    # No well-known default password: generate a one-off password and print it once.
+    ADMIN_PASSWORD = secrets.token_urlsafe(16)
+    print(f"[WARN] ADMIN_PASSWORD is not set - generated a one-time password for '{ADMIN_USERNAME}': {ADMIN_PASSWORD}")
 
 users = {
     '1': User('1', ADMIN_USERNAME, generate_password_hash(ADMIN_PASSWORD))
@@ -138,6 +148,10 @@ def send_to_telegram(title, slug, description='', image=''):
     Send post notification to Telegram channel (like @opennet_ru style)
     Format: **Title** URL (with link preview)
     """
+    if not TELEGRAM_BOT_TOKEN:
+        print("[Telegram] TELEGRAM_BOT_TOKEN is not set - skipping channel post")
+        return False, "TELEGRAM_BOT_TOKEN is not configured"
+
     try:
         post_url = f"{SITE_URL}/posts/{slug}/"
         

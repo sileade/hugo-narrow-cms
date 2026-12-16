@@ -26,7 +26,7 @@ echo "Total iterations: 20"
 echo "Passed: $PASSED_ITERATIONS"
 echo "Failed: $FAILED_ITERATIONS"
 echo ""
-echo "Detailed logs: /home/ubuntu/test-results/"
+echo "Detailed logs: ${TEST_RESULTS_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/test-results}/"
 echo "=============================================="
 
 if [ $FAILED_ITERATIONS -eq 0 ]; then

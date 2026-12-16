@@ -514,3 +514,46 @@ hugo new docs/getting-started.md
 [Демо](https://hugo-narrow.vercel.app) • [Документация](https://github.com/sileade/hugo-narrow-cms) • [Репозиторий](https://github.com/sileade/hugo-narrow-cms)
 
 </div>
+
+<!-- audit-2026-12-16:start -->
+## 🔎 Состояние репозитория (аудит 16.12.2026)
+
+| Параметр | Значение |
+|---|---|
+| Статус | Рабочий проект: тема Hugo Narrow + Flask-админка (`admin/`) за Traefik; репозиторий **публичный** |
+| Стек | HTML (73), Shell (13), CSS (12), JavaScript (9) |
+| Объём | 333 файлов, ~5166 строк кода |
+| CI | Workflows: `.github/workflows/ci.yml`, `.github/workflows/badges.yml`, `.github/workflows/README.md`, `.github/workflows/deploy.yml`, `.github/workflows/test.yml` |
+
+### Исправлено в рамках ревью
+
+- **Удалён рабочий токен Telegram-бота**, захардкоженный значением по умолчанию в `admin/app.py`. Токен был опубликован в открытом репозитории — его нужно отозвать в @BotFather и выпустить новый.
+- `docker-compose.prod.yml`: в сервис админки добавлены `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`, `SITE_URL` — раньше продакшен работал только за счёт захардкоженного токена.
+- `admin/app.py`: убраны известные значения по умолчанию `SECRET_KEY=hugo-admin-secret-key-2025` и `ADMIN_PASSWORD=admin123`. Если переменные не заданы, генерируются случайные значения, одноразовый пароль пишется в лог контейнера.
+- `send_to_telegram()`: без токена публикация корректно пропускается, а не падает на запросе к API.
+- Из репозитория удалён закоммиченный `admin/__pycache__`, `.gitignore` дополнен (`__pycache__/`, `*.pyc`, `.env`).
+
+### Известные проблемы и рекомендации
+
+- **Перед деплоем этой ветки** задайте на сервере в `.env` новый `TELEGRAM_BOT_TOKEN`, а также `ADMIN_SECRET_KEY` и `ADMIN_PASSWORD`, если их ещё нет.
+- `docker-compose.yml`: у Traefik включён `--api.insecure=true` и открыт порт `8080` — дашборд доступен без авторизации. Рекомендуется убрать флаг и порт (не менял, чтобы не сломать текущий доступ).
+- В корне ~25 рабочих заметок (`itogi_2025_*.md`, `vas3k_*.md`, `post_*.md`, `*_analysis*.md`) — их стоит перенести в `docs/notes/` или в приватный репозиторий: это черновики постов, а не документация проекта.
+- `themes/hugo-narrow/layouts/index.json` — шаблон Hugo, не JSON (линтеры ошибочно считают его битым).
+
+### Безопасность
+
+- История git по-прежнему содержит старый токен — отзыв токена обязателен, даже если ветка будет смержена.
+
+### Переменные окружения
+
+Переменные, которые читает код (найдены автоматически; значения — в `.env`, в репозиторий не коммитить):
+
+- **ADMIN**: `ADMIN_PASSWORD`, `ADMIN_USERNAME`
+- **DEBUG**: `DEBUG`
+- **SECRET**: `SECRET_KEY`
+- **SITE**: `SITE_URL`
+- **TELEGRAM**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`
+
+Шаблон: `.env.example` → скопируйте в `.env` и заполните.
+
+<!-- audit-2026-12-16:end -->

@@ -25,8 +25,12 @@ WARNINGS=0
 ITERATION=${1:-1}
 
 # Log file
-LOG_FILE="/home/ubuntu/test-results/test_iteration_${ITERATION}.log"
-mkdir -p /home/ubuntu/test-results
+# Корень репозитория = каталог скрипта (раньше был жёстко /home/ubuntu/hugo-narrow-site,
+# из-за чего в GitHub Actions падало «mkdir: Permission denied»)
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RESULTS_DIR="${TEST_RESULTS_DIR:-$REPO_DIR/test-results}"
+LOG_FILE="$RESULTS_DIR/test_iteration_${ITERATION}.log"
+mkdir -p "$RESULTS_DIR"
 
 # Logging functions
 log() {
@@ -59,7 +63,7 @@ section() {
 # Start testing
 section "Test Iteration #${ITERATION} - $(date)"
 
-cd /home/ubuntu/hugo-narrow-site
+cd "$REPO_DIR"
 
 # ============================================
 # Test 1: Repository Structure
