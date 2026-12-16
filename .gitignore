@@ -29,3 +29,8 @@ yarn.lock
 
 # Hugo installer
 hugo_extended_*.deb
+
+# Python
+__pycache__/
+*.pyc
+.env
